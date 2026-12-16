@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050a1a">
+  <meta name="description" content="平安夜主题苹果祈愿游戏：抽取 R / SR / SSR / UR 四种稀有度的星愿苹果，收集属于你的圣诞奇迹。">
+  <title>平安夜 · 星愿苹果 | 苹果祈愿</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='28%25' r='80%25'%3E%3Cstop offset='0' stop-color='%23ffd9a0'/%3E%3Cstop offset='.5' stop-color='%23e0474c'/%3E%3Cstop offset='1' stop-color='%236c1022'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='31' fill='%23071022'/%3E%3Cpath d='M32 49c-10 0-18-7-18-16 0-10 9-16 18-16s18 6 18 16c0 9-8 16-18 16z' fill='url(%23g)'/%3E%3Cpath d='M32 18c0-6-2-10-5-13' stroke='%23e8c77f' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M34 15c5-7 13-8 19-6-3 7-10 11-19 6z' fill='%237fbf62'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+  <div class="app" id="app">
+    <header class="site-header" id="siteHeader">
+      <div class="header-inner">
+        <button class="brand" type="button" data-view="gacha" aria-label="平安夜星愿果园 · 回到祈愿">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+              <circle cx="24" cy="24" r="18.5" fill="none" stroke="currentColor" stroke-opacity=".16"/>
+              <path d="M24 39c-7.4 0-12.6-5.1-12.6-11.6 0-7.2 6.1-11.4 12.6-11.4s12.6 4.2 12.6 11.4C36.6 33.9 31.4 39 24 39Z" fill="#d84247"/>
+              <path d="M24 39c-7.4 0-12.6-5.1-12.6-11.6 0-7.2 6.1-11.4 12.6-11.4s12.6 4.2 12.6 11.4C36.6 33.9 31.4 39 24 39Z" fill="none" stroke="#ffe1ad" stroke-opacity=".55"/>
+              <path d="M24.2 16.2c0-4.2-1.2-7.2-3.6-9.4" fill="none" stroke="#f4d18a" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M25 14.8c3.6-5 9.3-6.1 14.1-4.4-2.4 5.2-7.7 8.1-14.1 4.4Z" fill="#88c469"/>
+              <path d="M25 14.8c3.6-5 9.3-6.1 14.1-4.4-2.4 5.2-7.7 8.1-14.1 4.4Z" fill="none" stroke="#e7ffc1" stroke-opacity=".5"/>
+              <g fill="#ffe9b8">
+                <path d="M38.6 8.7l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3Z"/>
+                <path d="M9.8 28.4l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" opacity=".8"/>
+              </g>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>平安夜</strong>
+            <small>星愿果园 · WISH ORCHARD</small>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="主导航">
+          <button class="nav-btn is-active" type="button" data-view="gacha" aria-current="page">祈愿</button>
+          <button class="nav-btn" type="button" data-view="collection">图鉴<span class="nav-badge" id="navCollCount">0/50</span></button>
+          <button class="nav-btn" type="button" data-view="history">记录</button>
+        </nav>
+
+        <div class="header-tools">
+          <button class="icon-btn" id="soundToggle" type="button" aria-label="关闭声音" aria-pressed="true" title="声音">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.4v5.2h3.6l4.7 3.9V5.5L7.6 9.4H4Z" fill="currentColor"/>
+              <g class="sound-waves" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M15.6 8.7c.9.9 1.4 2 1.4 3.3s-.5 2.4-1.4 3.3"/>
+                <path d="M18.2 6.2c1.5 1.5 2.3 3.5 2.3 5.8s-.8 4.3-2.3 5.8"/>
+              </g>
+              <path class="sound-slash" d="M4.5 4.5l15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="rulesBtn" type="button" aria-label="概率与规则" title="概率与规则">
+            <span class="icon-q">?</span>
+          </button>
+          <div class="coin-pill" title="星愿币">
+            <span class="coin-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2.2l2.7 6.4 6.9.6-5.2 4.6 1.6 6.8L12 17l-6 3.6 1.6-6.8-5.2-4.6 6.9-.6L12 2.2Z" fill="currentColor"/></svg>
+            </span>
+            <span class="coin-amount" id="coinAmount">16,800</span>
+            <span class="coin-label">星愿币</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ═══════════════════ 祈愿主页 ═══════════════════ -->
+      <section class="view view-gacha is-active" id="view-gacha" aria-label="星愿祈愿">
+        <div class="hero">
+          <div class="hero-sky" aria-hidden="true">
+            <div class="aurora aurora-a"></div>
+            <div class="aurora aurora-b"></div>
+            <div class="aurora aurora-c"></div>
+            <div class="moon-glow"></div>
+            <div class="vignette"></div>
+            <svg class="landscape" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="lsFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#233567"/>
+                  <stop offset="1" stop-color="#0c1633"/>
+                </linearGradient>
+                <linearGradient id="lsMid" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#132249"/>
+                  <stop offset="1" stop-color="#081024"/>
+                </linearGradient>
+                <linearGradient id="lsSnow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#d9e9ff"/>
+                  <stop offset=".35" stop-color="#93aed5"/>
+                  <stop offset="1" stop-color="#39527d"/>
+                </linearGradient>
+                <linearGradient id="lsTree" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#102544"/>
+                  <stop offset="1" stop-color="#050c1c"/>
+                </linearGradient>
+                <radialGradient id="lsWarm" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#ffd88f" stop-opacity=".7"/>
+                  <stop offset="1" stop-color="#ffd88f" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="lsBlur" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="12"/>
+                </filter>
+                <g id="lsPine">
+                  <rect x="-3.5" y="18" width="7" height="26" fill="#050b17"/>
+                  <path d="M0 -72 L20 -36 L11 -36 L29 -4 L17 -4 L38 36 L-38 36 L-17 -4 L-29 -4 L-11 -36 L-20 -36 Z" fill="url(#lsTree)"/>
+                  <path d="M0 -72 L11 -50 L5 -50 L17 -28 L8 -28 L22 0 L14 0 L28 24 L-15 24 L-5 7 L-14 7 L-2 -16 L-9 -16 Z" fill="#dfeeff" opacity=".1"/>
+                </g>
+                <g id="lsHouse">
+                  <rect x="-33" y="-27" width="66" height="47" fill="#0a162b"/>
+                  <path d="M-44 -25 L0 -60 L44 -25 Z" fill="#122342"/>
+                  <path d="M-44 -25 L0 -60 L44 -25" fill="none" stroke="#cfe4ff" stroke-opacity=".34" stroke-width="2"/>
+                  <path d="M-36 -29 L0 -56 L36 -29" fill="none" stroke="#dcecff" stroke-opacity=".35" stroke-width="2.5"/>
+                  <rect x="19" y="-57" width="10" height="22" fill="#0b172e"/>
+                  <rect x="-23" y="-14" width="14" height="17" rx="1.5" fill="#ffd07a"/>
+                  <rect x="8" y="-14" width="14" height="17" rx="1.5" fill="#ffd07a"/>
+                  <circle cx="-16" cy="-5" r="30" fill="url(#lsWarm)" opacity=".55"/>
+                  <circle cx="15" cy="-5" r="24" fill="url(#lsWarm)" opacity=".4"/>
+                </g>
+              </defs>
+
+              <g class="land-far">
+                <path d="M0 322 L78 262 L142 292 L236 194 L304 252 L362 228 L452 290 L540 248 L640 300 L740 256 L852 310 L960 238 L1040 280 L1130 198 L1210 262 L1290 228 L1362 282 L1440 250 L1440 420 L0 420 Z" fill="url(#lsFar)" opacity=".74"/>
+                <path d="M236 194 L207 243 L236 228 L252 251 L269 220 L236 194 Z" fill="#e4f1ff" opacity=".16"/>
+                <path d="M1130 198 L1102 246 L1130 232 L1147 253 L1163 224 L1130 198 Z" fill="#e4f1ff" opacity=".14"/>
+                <path d="M960 238 L935 277 L960 265 L976 283 L989 258 L960 238 Z" fill="#e4f1ff" opacity=".12"/>
+              </g>
+
+              <g class="land-mid">
+                <path d="M0 356 L92 312 L190 342 L308 306 L420 346 L548 318 L670 354 L792 316 L920 350 L1040 320 L1168 348 L1288 312 L1440 342 L1440 420 L0 420 Z" fill="url(#lsMid)"/>
+                <path d="M0 376 C170 340 300 366 470 380 C660 342 820 364 1000 378 C1150 346 1290 358 1440 368 L1440 420 L0 420 Z" fill="url(#lsSnow)" opacity=".55"/>
+                <path d="M0 394 C220 368 390 388 590 398 C790 372 1040 386 1240 396 C1340 382 1400 384 1440 388 L1440 420 L0 420 Z" fill="#bcd2ef" opacity=".25"/>
+              </g>
+
+              <g class="land-village" opacity=".9">
+                <use href="#lsHouse" transform="translate(196 342) scale(1.1)"/>
+                <use href="#lsHouse" transform="translate(300 356) scale(.82)"/>
+                <use href="#lsHouse" transform="translate(1118 350) scale(.92)"/>
+                <use href="#lsHouse" transform="translate(1228 332) scale(1.18)"/>
+              </g>
+
+              <g class="land-trees">
+                <use href="#lsPine" transform="translate(78 352) scale(.95)"/>
+                <use href="#lsPine" transform="translate(128 340) scale(1.15)"/>
+                <use href="#lsPine" transform="translate(400 350) scale(1.1)"/>
+                <use href="#lsPine" transform="translate(458 364) scale(.72)"/>
+                <use href="#lsPine" transform="translate(1014 354) scale(1.05)"/>
+                <use href="#lsPine" transform="translate(1320 342) scale(1.2)"/>
+                <use href="#lsPine" transform="translate(1374 358) scale(.86)"/>
+                <use href="#lsPine" transform="translate(578 372) scale(.62)"/>
+                <use href="#lsPine" transform="translate(900 370) scale(.7)"/>
+                <use href="#lsPine" transform="translate(20 372) scale(.7)"/>
+              </g>
+
+              <path d="M0 406 C220 380 400 400 600 410 C800 388 1040 398 1240 408 C1340 398 1400 400 1440 402 L1440 420 L0 420 Z" fill="#071021"/>
+            </svg>
+          </div>
+
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="event-line">
+                <span class="event-dot"></span><span class="event-en">CHRISTMAS EVE LIMITED</span><span class="event-star">✦</span><span class="event-cn">12.24 平安夜限定</span>
+              </p>
+              <h1 class="hero-title">
+                <span class="title-line-white">平安夜</span>
+                <span class="title-line-gold">星愿苹果</span>
+              </h1>
+              <p class="hero-title-en">WISH APPLE <span>·</span> A CHRISTMAS EVE TALE</p>
+              <p class="hero-lead">当午夜的钟声敲响，雪落进星愿树下的水晶球。<br class="desktop-only">许下一个心愿，摘走只属于你的那颗苹果。</p>
+
+              <div class="featured-ribbon" aria-label="本期概率提升：星愿金苹果，出现概率 1%">
+                <span class="rarity-badge r-UR featured-ur">UR</span>
+                <span class="featured-copy">
+                  <small>本期概率提升</small>
+                  <strong>星愿金苹果</strong>
+                </span>
+                <span class="featured-rate">
+                  <small>出现概率</small>
+                  <strong>1.00%</strong>
+                </span>
+              </div>
+
+              <div class="draw-panel">
+                <div class="panel-heading">
+                  <span class="panel-title"><i>✦</i> 星愿祈愿</span>
+                  <button class="text-btn" id="openRulesFromPanel" type="button">概率与规则</button>
+                </div>
+
+                <div class="draw-buttons">
+                  <button class="draw-btn draw-ten" id="drawTen" data-action="draw-ten" type="button">
+                    <span class="draw-btn-shine" aria-hidden="true"></span>
+                    <span class="draw-btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12 1.8l2.6 6.2 6.7.5-5.1 4.4 1.6 6.6L12 16l-5.8 3.5 1.6-6.6-5.1-4.4 6.7-.5L12 1.8Z" fill="currentColor"/></svg>
+                    </span>
+                    <span class="draw-btn-copy"><strong>十连祈愿</strong><small>必得 SR 以上</small></span>
+                    <span class="draw-btn-cost"><i class="cost-star">✦</i>1,500</span>
+                  </button>
+                  <button class="draw-btn draw-one" id="drawOne" data-action="draw-one" type="button">
+                    <span class="draw-btn-copy"><strong>单次祈愿</strong><small>一次星愿</small></span>
+                    <span class="draw-btn-cost"><i class="cost-star">✦</i>160</span>
+                  </button>
+                </div>
+
+                <div class="pity-block">
+                  <div class="pity-top"><span>UR 星愿保底</span><span>再许愿 <b id="pityLeft">80</b> 次必得 UR</span></div>
+                  <div class="pity-bar" aria-hidden="true"><i id="pityBar"></i></div>
+                </div>
+
+                <div class="panel-meta">
+                  <button class="daily-btn" id="dailyBtn" data-action="daily" type="button">
+                    <span class="daily-star">✦</span><span id="dailyText">领取今日星愿 +1,500</span>
+                  </button>
+                  <span class="panel-total">已祈愿 <b id="totalPullsHero">0</b> 次</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-stage" id="heroStage">
+              <div class="stage-aura" aria-hidden="true"></div>
+              <div class="stage-ghost" aria-hidden="true">UR</div>
+
+              <div class="altar" id="altar">
+                <div class="altar-rays" aria-hidden="true"></div>
+                <div class="altar-ticks" aria-hidden="true"></div>
+                <div class="altar-ring altar-ring-1" aria-hidden="true"></div>
+                <div class="altar-ring altar-ring-2" aria-hidden="true"></div>
+                <div class="altar-orbit altar-orbit-1" aria-hidden="true"><span>✦</span><span>✧</span></div>
+                <div class="altar-orbit altar-orbit-2" aria-hidden="true"><span>✦</span></div>
+
+                <div class="altar-orb" id="altarOrb" role="button" tabindex="0" aria-label="星愿水晶球，点击听雪">
+                  <div class="orb-aurora" aria-hidden="true"></div>
+                  <div class="orb-floor" aria-hidden="true"></div>
+                  <div class="orb-apple" id="heroApple"></div>
+                  <div class="orb-snow" aria-hidden="true"></div>
+                  <div class="orb-reflection" aria-hidden="true"></div>
+                  <div class="orb-edge" aria-hidden="true"></div>
+                </div>
+
+                <span class="frame-gem gem-top" aria-hidden="true">✦</span>
+                <span class="frame-gem gem-left" aria-hidden="true">✦</span>
+                <span class="frame-gem gem-right" aria-hidden="true">✦</span>
+
+                <div class="altar-plaque">
+                  <span class="rarity-badge r-UR">UR</span>
+                  <span class="plaque-copy">
+                    <b>星愿金苹果</b>
+                    <small>THE GOLDEN WISH · 本期概率提升</small>
+                  </span>
+                </div>
+              </div>
+
+              <div class="stage-caption"><span></span> 点击水晶球，听听雪的声音 <span></span></div>
+            </div>
+          </div>
+
+          <div class="hero-credit" aria-hidden="true">
+            <span>24</span><i></i><span>DEC</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ 图鉴 ═══════════════════ -->
+      <section class="view page-view" id="view-collection" aria-label="苹果图鉴" hidden>
+        <div class="page-glow page-glow-a" aria-hidden="true"></div>
+        <div class="page-glow page-glow-b" aria-hidden="true"></div>
+        <div class="page-inner">
+          <header class="page-head">
+            <div class="page-head-copy">
+              <p class="page-kicker">APPLE ARCHIVE <span>·</span> 苹果图鉴</p>
+              <h2 class="page-title">雪夜果园</h2>
+              <p class="page-lead">每一种苹果，都是平安夜的一封回信。</p>
+            </div>
+            <div class="archive-progress" id="archiveProgress">
+              <div class="progress-ring" id="progressRing" style="--pct:0">
+                <div class="progress-ring-inner"><b id="collCount">0</b><span>/ 50</span></div>
+              </div>
+              <div class="archive-progress-copy">
+                <small>图鉴完成度</small>
+                <strong id="collPercent">0%</strong>
+              </div>
+            </div>
+          </header>
+
+          <section class="milestone-panel" aria-label="图鉴收集里程碑">
+            <div class="milestone-head">
+              <span class="section-label">收集里程碑</span>
+              <small>集齐指定数量的苹果，自动获得星愿币</small>
+            </div>
+            <div class="milestone-track" id="milestoneTrack"></div>
+          </section>
+
+          <div class="filter-row" id="filterRow" role="tablist" aria-label="按稀有度筛选"></div>
+          <div class="coll-grid" id="collGrid"></div>
+
+          <footer class="page-foot">平安夜 · 星愿苹果 <span>✦</span> 愿你的每个愿望都有回音</footer>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ 记录 ═══════════════════ -->
+      <section class="view page-view" id="view-history" aria-label="祈愿记录" hidden>
+        <div class="page-glow page-glow-b" aria-hidden="true"></div>
+        <div class="page-inner">
+          <header class="page-head">
+            <div class="page-head-copy">
+              <p class="page-kicker">WISH LOG <span>·</span> 祈愿记录</p>
+              <h2 class="page-title">星愿留痕</h2>
+              <p class="page-lead">每一颗被摘下的苹果，都记得你许愿的那一刻。</p>
+            </div>
+            <div class="history-mark" aria-hidden="true">
+              <span>✦</span>
+              <small>KEEP WISHING</small>
+            </div>
+          </header>
+
+          <div class="stat-grid" id="historyStats"></div>
+
+          <section class="history-panel" aria-label="最近祈愿列表">
+            <div class="history-head">
+              <span class="section-label">最近祈愿</span>
+              <small id="historyCount">共 0 条记录</small>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </section>
+
+          <footer class="page-foot">平安夜 · 星愿苹果 <span>✦</span> 愿你的每个愿望都有回音</footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript">需要启用 JavaScript 才能进入星愿果园。</div>
+  </noscript>
+
+  <script src="apples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
